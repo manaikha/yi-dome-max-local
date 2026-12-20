@@ -1,0 +1,3 @@
+# Kunci SSH publik yang boleh login ke kamera (Dropbear port 2222).
+# Ganti dengan kunci publik Anda sendiri, contoh:
+# ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... nama-kunci

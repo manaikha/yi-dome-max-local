@@ -1,0 +1,11 @@
+# Konfigurasi MQTT untuk peristiwa gerakan (bin/mqtt-motion.sh).
+# Salin file ini menjadi mqtt.conf lalu isi datanya.
+# BROKER = IP server Home Assistant / Mosquitto Anda (contoh di bawah: 192.168.1.10).
+BROKER=192.168.1.10
+PORT=1883
+PREFIX=yi-cam
+
+# Gunakan user MQTT khusus (bukan admin). Buat di Home Assistant:
+# Settings -> People -> Add person (tanpa admin), lalu atur password MQTT.
+MQTT_USER=yicam
+MQTT_PASS=CHANGE_ME_MQTT_PASSWORD

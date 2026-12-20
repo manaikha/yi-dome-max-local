@@ -1,0 +1,2 @@
+# PTZ presets, satu per baris: N=NAME,X,Y  (slot 0 = Home)
+# Kosongkan atau biarkan file tidak ada jika tidak memakai preset.

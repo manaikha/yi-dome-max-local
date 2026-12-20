@@ -1,0 +1,19 @@
+# Rahasia / data pribadi — jangan pernah di-commit
+*.key
+*.pem
+id_ed25519*
+authorized_keys
+secrets.yaml
+.storage/
+*.log
+*.log.*
+*.bin
+*.vdi
+*.vbox
+*.bak
+*.orig
+sd-backup*/
+firmware/
+.env
+config.local.*
+homeassistant/sync-recordings.ps1.local

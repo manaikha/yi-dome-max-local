@@ -1,0 +1,46 @@
+﻿# Format konfigurasi mengikuti roleoroleo/onvif_simple_server (GPL-3.0);
+# nilai di bawah ditulis ulang untuk YI Dome Max (h305r).
+# Salin menjadi onvif_simple_server.conf; ganti CAMERA_IP dengan IP kamera Anda.
+model=Yi Hack
+manufacturer=Yi
+firmware_ver=8.0.00.54B_201904221003
+hardware_id=h305r
+serial_num=unknown
+ifs=wlan0
+port=80
+scope=onvif://www.onvif.org/Profile/Streaming
+scope=onvif://www.onvif.org/Profile/T
+adv_enable_media2=0
+adv_fault_if_unknown=0
+adv_fault_if_set=0
+adv_synology_nvr=0
+
+#Profile 0 (low-res H.264 substream: light for HA and mobile viewing)
+name=Profile_0
+width=640
+height=360
+url=rtsp://CAMERA_IP:8554/ch0_1.h264
+type=H264
+audio_encoder=none
+audio_decoder=none
+
+#PTZ
+ptz=1
+zoom=0
+max_step_x=360
+max_step_y=180
+get_position=/tmp/sd/rtsp/bin/ipc_cmd -g
+is_moving=/tmp/sd/rtsp/bin/ipc_cmd -u
+move_left=/tmp/sd/rtsp/bin/ipc_cmd -m LEFT
+move_right=/tmp/sd/rtsp/bin/ipc_cmd -m RIGHT
+move_up=/tmp/sd/rtsp/bin/ipc_cmd -m UP
+move_down=/tmp/sd/rtsp/bin/ipc_cmd -m DOWN
+move_stop=/tmp/sd/rtsp/bin/ipc_cmd -m STOP
+move_preset=/tmp/sd/rtsp/bin/ptz_presets.sh -a go_preset -n %d
+goto_home_position=/tmp/sd/rtsp/bin/ptz_presets.sh -a go_preset -n 0
+set_preset=/tmp/sd/rtsp/bin/ptz_presets.sh -a add_preset -n %d -m %s
+set_home_position=/tmp/sd/rtsp/bin/ptz_presets.sh -a set_home_position
+remove_preset=/tmp/sd/rtsp/bin/ptz_presets.sh -a del_preset -n %d
+jump_to_abs=/tmp/sd/rtsp/bin/ptz-abs.sh %f %f
+jump_to_rel=/tmp/sd/rtsp/bin/ptz-rel.sh %f %f
+get_presets=/tmp/sd/rtsp/bin/ptz_presets.sh -a get_presets

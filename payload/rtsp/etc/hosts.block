@@ -1,0 +1,6 @@
+# YI cloud / P2P endpoints, pointed at localhost so nothing leaves the camera.
+# Installed to /etc/hosts by rtsp/start.sh. Delete /etc/hosts to undo.
+127.0.0.1 xiaoyi.com hch.xiaoyi.com monitor-log.xiaoyi.com download.xiaoyi.com tnpmastercn.xiaoyi.com plt-api-sg.xiaoyi.com
+127.0.0.1 yi-version.qiniudn.com
+127.0.0.1 ds51qrrlkjd6a.cloudfront.net
+127.0.0.1 yicamera-router.mi-ae.com ot.io.mi.com ott.io.mi.com

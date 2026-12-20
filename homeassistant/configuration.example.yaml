@@ -1,0 +1,9 @@
+# Contoh potongan configuration.yaml untuk Home Assistant.
+# Ganti 192.168.1.50 dengan IP kamera Anda. Path kunci SSH: /config/ssh/yi_ha.
+# Pastikan kunci publik yi_ha.pub sudah dimasukkan ke rtsp/authorized_keys di kamera.
+
+shell_command:
+  yi_ptz_rel: >-
+    ssh -i /config/ssh/yi_ha -p 2222
+    -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes
+    root@192.168.1.50 "sh /tmp/sd/rtsp/bin/ptz-rel.sh {{ dx }} {{ dy }}"
