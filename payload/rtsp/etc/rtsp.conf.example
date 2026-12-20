@@ -1,4 +1,4 @@
-# Kredensial RTSP (dipakai rRTSPServer dan web rekaman SD).
-# Salin file ini menjadi rtsp.conf lalu ganti nilainya dengan kredensial acak Anda sendiri.
+# RTSP credentials (used by rRTSPServer and the SD recording web browser).
+# Copy this file to rtsp.conf and replace the values with your own random credentials.
 RTSP_USER=cam
 RTSP_PASS=CHANGE_ME_RTSP_PASSWORD

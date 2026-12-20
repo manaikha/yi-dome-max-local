@@ -1,43 +1,43 @@
-# 04 — Integrasi Home Assistant
+# 04 - Home Assistant Integration
 
-Contoh di bawah diuji pada Home Assistant OS di VM VirtualBox, tetapi prinsipnya berlaku untuk instalasi HA apa pun.
+The examples below were tested with Home Assistant OS in a VirtualBox VM, but the principles apply to any Home Assistant installation.
 
-## 1. MQTT (event gerakan, status online, klip terakhir)
+## 1. MQTT (motion events, online status, last clip)
 
-1. Pasang add-on **Mosquitto broker** di HA.
-2. Buat **user khusus** (bukan admin) untuk kamera, mis. username `yicam`, di **Settings → People → Add person** (matikan admin), lalu beri akses MQTT (atau gunakan fitur "Create MQTT user" di add-on Mosquitto).
-3. Tambahkan integrasi **MQTT** di HA (Settings → Devices & Services) yang mengarah ke broker.
-4. Di kamera, isi `rtsp/etc/mqtt.conf`:
+1. Install the **Mosquitto broker** add-on in HA.
+2. Create a **dedicated user** (not an admin) for the camera, e.g. `yicam`, under **Settings -> People -> Add person** (turn off admin), then grant MQTT access (or use the "Create MQTT user" option in the Mosquitto add-on).
+3. Add the **MQTT** integration in HA (Settings -> Devices & Services) pointing at the broker.
+4. On the camera, fill in `rtsp/etc/mqtt.conf`:
 
    ```ini
-   BROKER=192.168.1.10        # IP server HA, contoh
+   BROKER=192.168.1.10        # HA server IP, example
    PORT=1883
    PREFIX=yi-cam
    MQTT_USER=yicam
-   MQTT_PASS=PASSWORD_MQTT_ANDA
+   MQTT_PASS=YOUR_MQTT_PASSWORD
    ```
 
-5. Reboot kamera. `mqtt-motion.sh` mempublikasikan discovery retained sehingga HA otomatis membuat:
+5. Reboot the camera. `mqtt-motion.sh` publishes retained discovery so HA automatically creates:
    - `binary_sensor.yi_dome_max_motion` (device class motion)
    - `binary_sensor.yi_dome_max_online` (device class connectivity)
    - `sensor.yi_dome_max_last_clip`
 
 ## 2. ONVIF & RTSP (live view + PTZ)
 
-1. Pastikan payload sudah jalan (port 80 ONVIF, 554/8554 RTSP).
-2. Di HA: **Settings → Devices & Services → Add Integration → ONVIF**. Isi host = IP kamera, port 80.
-   - Pilih profil **Profile_0** (H.264 640×360, ringan untuk HP).
-   - Untuk live view di dashboard, kartu `camera` dengan mode live kadang bermasalah di aplikasi iPhone; gunakan `picture-entity` (snapshot) dengan tap untuk membuka detail/live.
-3. Integrasi ONVIF menyediakan layanan `onvif.ptz` untuk gerakan dasar/stop.
-4. **ONVIF tidak punya autentikasi** di payload ini — cukup andalkan isolasi jaringan/VPN.
+1. Make sure the payload is running (ONVIF port 80, RTSP 554/8554).
+2. In HA: **Settings -> Devices & Services -> Add Integration -> ONVIF**. Host = camera IP, port 80.
+   - Pick profile **Profile_0** (H.264 640x360, light for phones).
+   - For a live view card, the `camera` card in live mode is sometimes unreliable in the iPhone app; use `picture-entity` (snapshot) with tap-to-open detail/live instead.
+3. The ONVIF integration provides the `onvif.ptz` service for basic movement/stop.
+4. **ONVIF has no authentication** in this payload - rely on network isolation/VPN.
 
-## 3. PTZ presisi via SSH (`shell_command`)
+## 3. Precise PTZ via SSH (`shell_command`)
 
-Perintah `onvif.ptz` bawaan kurang presisi di h305r. Karena itu tombol panah memanggil `ptz-rel.sh` di kamera lewat SSH agar koreksi closed-loop.
+The built-in `onvif.ptz` action is not accurate enough on the h305r. The arrow buttons therefore call `ptz-rel.sh` on the camera over SSH to get closed-loop correction.
 
-### a. Kunci SSH untuk HA
+### a. SSH key for HA
 
-Di HAOS, buat kunci SSH khusus (tanpa passphrase):
+In HAOS, create a dedicated SSH key (no passphrase):
 
 ```sh
 mkdir -p /config/ssh
@@ -45,11 +45,11 @@ ssh-keygen -t ed25519 -N "" -f /config/ssh/yi_ha
 cat /config/ssh/yi_ha.pub
 ```
 
-Masukkan isi `yi_ha.pub` ke `rtsp/authorized_keys` di kamera (boleh lebih dari satu baris; satu baris per kunci).
+Add the contents of `yi_ha.pub` to `rtsp/authorized_keys` on the camera (one key per line).
 
 ### b. `configuration.yaml`
 
-Lihat `homeassistant/configuration.example.yaml`. Intinya:
+See `homeassistant/configuration.example.yaml`. The essential part:
 
 ```yaml
 shell_command:
@@ -59,64 +59,64 @@ shell_command:
     root@CAMERA_IP "sh /tmp/sd/rtsp/bin/ptz-rel.sh {{ dx }} {{ dy }}"
 ```
 
-`StrictHostKeyChecking=no` dipakai karena kamera membuat ulang host key Dropbear setiap boot.
+`StrictHostKeyChecking=no` is used because the camera regenerates its Dropbear host key on every boot.
 
-### c. Script tombol (`scripts.yaml`)
+### c. Button scripts (`scripts.yaml`)
 
-Lihat `homeassistant/scripts.yaml`. Arah display pada h305r:
+See `homeassistant/scripts.yaml`. Display directions on the h305r:
 
-| Tombol | dx | dy |
-|---|---|---|
-| Kiri | +8 | 0 |
-| Kanan | −8 | 0 |
-| Atas | 0 | −8 |
-| Bawah | 0 | +8 |
-| Stop | `onvif.ptz` mode `Stop` | |
+| Button | Script | dx | dy |
+|---|---|---|---|
+| Left | `ptz_left` | +8 | 0 |
+| Right | `ptz_right` | -8 | 0 |
+| Up | `ptz_up` | 0 | -8 |
+| Down | `ptz_down` | 0 | +8 |
+| Stop | `ptz_stop` (uses `onvif.ptz` mode `Stop`) | | |
 
 ## 4. Dashboard
 
-Contoh lengkap ada di `homeassistant/dashboard-kamera.yaml` (tampilan YAML mentah / edit dashboard). Isinya:
+A complete example is in `homeassistant/dashboard-camera.yaml` (paste into the raw YAML configuration editor). It contains:
 
-1. **Kartu kamera** — `picture-entity` dengan `camera_image` snapshot (bukan live di kartu, demi kompatibilitas iPhone).
-2. **Grid tombol PTZ** 5 kolom (kiri, atas, stop, bawah, kanan) memanggil `script.ptz_*`.
-3. **Kartu Status** — motion, online, last clip.
-4. **Kartu galeri rekaman** — `custom:camera-gallery-card` mode media:
+1. **Camera card** - `picture-entity` with a `camera_image` snapshot (not live in the card, for iPhone compatibility).
+2. **PTZ button grid** 5 columns (left, up, stop, down, right) calling `script.ptz_*`.
+3. **Status card** - motion, online, last clip.
+4. **Recording gallery card** - `custom:camera-gallery-card` in media mode:
 
    ```yaml
    type: custom:camera-gallery-card
    source_mode: media
    media_sources:
-     - media-source://media_source/local/yi-rekaman
+     - media-source://media_source/local/yi-recordings
    path_datetime_format: YYYYMMDD/HHmmss
    ```
 
-   Kartu ini pihak ketiga — [TheScubaDiver/camera-gallery-card](https://github.com/TheScubaDiver/camera-gallery-card) (MIT, diuji v3.4.0); berkas JS-nya tidak disertakan di repo ini. Pasang lewat HACS atau daftarkan resource `/local/camera-gallery-card.js` sebagai module, lalu salin file JS ke `/config/www/`.
+   This card is third-party - [TheScubaDiver/camera-gallery-card](https://github.com/TheScubaDiver/camera-gallery-card) (MIT, tested v3.4.0); its JS file is not included in this repo. Install it via HACS, or register `/local/camera-gallery-card.js` as a module resource and copy the JS into `/config/www/`.
 
-Nama dashboard di sidebar = judul dashboard (mis. **IP CCTV**); judul view = nama kamera (mis. **Kamera YI**), supaya dashboard bisa menampung beberapa kamera.
+The dashboard title in the sidebar = the view title (e.g. **IP CCTV**); the view title is the camera name (e.g. **YI Camera**), so one dashboard can hold multiple cameras.
 
-## 5. Otomasi notifikasi gerakan
+## 5. Motion notification automation
 
-Lihat `homeassistant/automations.yaml`:
+See `homeassistant/automations.yaml`:
 
-- Trigger: `binary_sensor.yi_dome_max_motion` → `on`.
-- Aksi: `persistent_notification.create` + `notify.notify` dengan gambar snapshot kamera.
+- Trigger: `binary_sensor.yi_dome_max_motion` -> `on`.
+- Actions: `persistent_notification.create` + `notify.notify` with a camera snapshot image.
 
-Notifikasi ke HP keluarga membutuhkan aplikasi **Home Assistant Companion** yang login di HP mereka.
+Notifications to family phones require the **Home Assistant Companion** app logged in on those phones.
 
-## 6. Sinkronisasi rekaman SD ke media HA
+## 6. Syncing SD recordings to HA media
 
-Skrip `homeassistant/sync-recordings.ps1` (Windows, Task Scheduler tiap 10 menit):
+Script `homeassistant/sync-recordings.ps1` (Windows, Task Scheduler every 10 minutes):
 
-- SSH ke kamera (port 2222) untuk daftar file `/tmp/sd/record/**/*.mp4`.
-- Mengubah nama path kamera menjadi kronologis:
-  `2026Y12M18D00H/46M50S10.mp4` → `20261218/004650.mp4`.
-- Menyalin yang belum ada ke HAOS via pipa `ssh kamera "cat ..." | ssh HAOS "cat > ..."` (byte-aman, tanpa scp).
-- Lokasi media HA: `/mnt/data/supervisor/media/yi-rekaman` (di UI HA: **Media → My media → yi-rekaman**).
-- Menghapus folder harian yang lebih tua dari 7 hari di media HA (di SD kamera tetap ada sampai `KEEP_DAYS`).
+- SSH to the camera (port 2222) to list `/tmp/sd/record/**/*.mp4`.
+- Converts camera paths into chronological names:
+  `2026Y12M18D00H/46M50S10.mp4` -> `20261218/004650.mp4`.
+- Copies new files to HAOS through a pipe `ssh camera "cat ..." | ssh HAOS "cat > ..."` (byte-safe, no scp).
+- Media location in HA: `/mnt/data/supervisor/media/yi-recordings` (in the HA UI: **Media -> My media -> yi-recordings**). The folder name and location are configurable in the script.
+- Removes daily folders older than 7 days from HA media (on the camera SD they stay until `KEEP_DAYS`).
 
-Sesuaikan variabel di bagian atas skrip (host, port, path kunci SSH, folder media) dengan lingkungan Anda.
+Adjust the variables at the top of the script (host, port, SSH key paths, media folder) for your environment, or set `YI_CAMERA_HOST`, `YI_CAMERA_KEY`, `YI_HA_KEY` environment variables.
 
-Contoh entri Task Scheduler:
+Example Task Scheduler registration (PowerShell):
 
 ```powershell
 $action  = New-ScheduledTaskAction -Execute "powershell.exe" `
@@ -128,4 +128,4 @@ $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries
 Register-ScheduledTask -TaskName "YI-Sync-Recordings" -Action $action -Trigger $trigger -Settings $set
 ```
 
-> Jika task sering gagal dengan kode `0x800710E0` (2147946720) atau `0x41301` (berjalan terus): pastikan opsi baterai di atas tidak memblokir, dan skrip SSH memakai keep-alive (`ServerAliveInterval`, `ConnectTimeout`) agar tidak menggantung.
+> If the task fails with `0x800710E0` (2147946720) or stays in `0x41301` (running): make sure the battery options above are not blocking, and that the SSH commands use keep-alives (`ServerAliveInterval`, `ConnectTimeout`) so they do not hang.

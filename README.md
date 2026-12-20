@@ -1,98 +1,98 @@
-# YI Dome Max (h305r) Lokal
+# YI Dome Max (h305r) Local
 
-Dokumentasi dan skrip untuk menjalankan kamera **YI Dome Max (h305r)** — di aplikasi YI IoT sering muncul sebagai seri **YI IoT Max Model 01** — sepenuhnya **lokal tanpa cloud YI**: live view RTSP, kontrol ONVIF/PTZ presisi, event gerakan via MQTT, rekaman SD, integrasi Home Assistant, dan akses jarak jauh lewat Tailscale.
+Documentation and scripts to run the **YI Dome Max (h305r)** camera - shown in the YI IoT app as the **YI IoT Max Model 01** series - fully **locally, without the YI cloud**: RTSP live view, ONVIF control with precise PTZ, MQTT motion events, SD card recording, Home Assistant integration, and remote access through Tailscale.
 
-> **Status:** berfungsi pada kamera dengan firmware `8.0.00.54B_201904221003` (April 2019), board `Cloud39EV2_AK3918E80PIN_MNBD`, SoC Anyka `AK3918EN080`. Semua langkah reversibel dan tidak perlu solder atau beli perangkat keras tambahan.
+> **Status:** working on firmware `8.0.00.54B_201904221003` (April 2019), board `Cloud39EV2_AK3918E80PIN_MNBD`, SoC Anyka `AK3918EN080`. Everything is reversible and needs no soldering or extra hardware.
 
-## Fitur
+## Features
 
-| Fitur | Status | Keterangan |
+| Feature | Status | Notes |
 |---|---|---|
-| Live view RTSP H.265 1080p | ✅ | `:554/ch0_0.h264` (Digest auth) |
-| Live view RTSP H.264 640×360 | ✅ | `:8554/ch0_1.h264` — ringan untuk HP/HA |
-| ONVIF + PTZ | ✅ | `:80`, absolute/relative move dengan koreksi closed-loop |
-| Event gerakan MQTT | ✅ | Home Assistant MQTT discovery otomatis |
-| Rekaman SD saat gerakan | ✅ | `/tmp/sd/record/`, retensi 7 hari |
-| Browser rekaman SD | ✅ | HTTP `:8080` dengan basic auth |
-| Cloud/P2P YI mati | ✅ | Domain diblokir via `/etc/hosts` + `wp_cmd` difilter |
-| Sinkron jam tanpa cloud | ✅ | restore jam terakhir + NTP |
-| SSH kamera | ✅ | Dropbear `:2222`, key-only (tanpa password) |
-| Home Assistant + galeri kronologis | ✅ | Dashboard, kamera, kartu Camera Gallery, media `yi-rekaman` |
-| Akses luar rumah | ✅ | Tailscale, tanpa port-forwarding ke internet |
+| RTSP live view H.265 1080p | Yes | `:554/ch0_0.h264` (Digest auth) |
+| RTSP live view H.264 640x360 | Yes | `:8554/ch0_1.h264` - lightweight for phones/HA |
+| ONVIF + PTZ | Yes | `:80`, absolute/relative move with closed-loop correction |
+| MQTT motion events | Yes | Automatic Home Assistant MQTT discovery |
+| Motion-triggered SD recording | Yes | `/tmp/sd/record/`, 7-day retention |
+| SD recording browser | Yes | HTTP `:8080` with basic auth |
+| YI cloud/P2P disabled | Yes | Domains blocked via `/etc/hosts` + filtered `wp_cmd` |
+| Clock sync without cloud | Yes | Restores last saved time + NTP |
+| Camera SSH | Yes | Dropbear `:2222`, key-only (no password) |
+| Home Assistant + gallery | Yes | Dashboard, camera, Camera Gallery card, media `yi-recordings` |
+| Remote access | Yes | Tailscale, no port-forwarding to the internet |
 
-## Arsitektur
-
-```
-Kamera YI Dome Max (h305r)                       Laptop / server rumah
-┌─────────────────────────────────────┐          ┌──────────────────────────────────┐
-│ Firmware stok + payload di kartu SD │          │ Home Assistant (VM VirtualBox)   │
-│                                     │          │  ├─ MQTT broker                  │
-│  /tmp/sd/test/factory_test.sh ──────┼─ autostart│  ├─ ONVIF / RTSP integration    │
-│  /tmp/sd/rtsp/start.sh              │          │  ├─ Dashboard + galeri rekaman   │
-│    ├─ Dropbear SSH :2222            │          │  └─ Media /media/yi-rekaman     │
-│    ├─ RTSP :554 & :8554             │◄─────────┤                                  │
-│    ├─ ONVIF :80                     │          │ Tailscale ── HP keluarga          │
-│    ├─ Web rekaman :8080             │          │                                  │
-│    └─ MQTT event gerakan ───────────┼─────────►│ Task sinkron rekaman (10 menit)  │
-│  Perekam SD (mp4record)             │          │  └─ SSH ke kamera & HAOS         │
-│  Cloud YI diblokir                  │          └──────────────────────────────────┘
-└─────────────────────────────────────┘
-```
-
-Kamera **mandiri**: tetap merekam ke SD dan melayani RTSP/ONVIF walaupun laptop mati. Home Assistant dan akses jarak jauh membutuhkan server/laptop menyala.
-
-## Struktur repo
+## Architecture
 
 ```
-├─ docs/
-│  ├─ 01-perangkat-dan-firmware.md      identitas hardware, firmware, riset awal
-│  ├─ 02-mekanisme-autostart-sd.md      kenapa payload di SD bisa jalan saat boot
-│  ├─ 03-payload-sd.md                  isi payload, layanan, konfigurasi, biner yang dibutuhkan
-│  ├─ 04-home-assistant.md              MQTT, ONVIF, PTZ, dashboard, galeri
-│  ├─ 05-akses-jarak-jauh.md            Tailscale, keamanan jaringan
-│  ├─ 06-rekaman-dan-troubleshooting.md masalah rekaman SD & solusinya
-│  └─ 07-keamanan-dan-redaksi.md        catatan keamanan & daftar data yang disensor
-├─ CREDITS.md                           atribusi, asal-usul berkas, lisensi pihak ketiga
-├─ payload/
-│  ├─ test/factory_test.sh              pemicu autostart dari kartu SD
-│  ├─ rtsp/                             start.sh, bin/*.sh, onvif, etc/*.example
-│  └─ firmware-dump/                    (opsional) dump firmware via mode Factory
-├─ homeassistant/
-│  ├─ configuration.example.yaml        shell_command PTZ + contoh konfigurasi
-│  ├─ scripts.yaml                      script PTZ HA
-│  ├─ automations.yaml                  notifikasi gerakan
-│  ├─ dashboard-kamera.yaml             kartu dashboard + galeri
-│  └─ sync-recordings.ps1               salin rekaman SD ke media HA (Windows)
-└─ README.md
+YI Dome Max (h305r) camera                     Laptop / home server
++-------------------------------------+       +----------------------------------+
+| Stock firmware + payload on SD card |       | Home Assistant (VirtualBox VM)   |
+|                                     |       |  |- MQTT broker                  |
+|  /tmp/sd/test/factory_test.sh ------+ auto- |  |- ONVIF / RTSP integration      |
+|  /tmp/sd/rtsp/start.sh              | start |  |- Dashboard + recording gallery |
+|    |- Dropbear SSH :2222            |       |  +- Media /media/yi-recordings    |
+|    |- RTSP :554 & :8554             |<------|                                  |
+|    |- ONVIF :80                     |       | Tailscale -- family phones       |
+|    |- Recording web :8080           |       |                                  |
+|    +- MQTT motion events -----------+------>| Recording sync task (10 min)     |
+|  SD recorder (mp4record)            |       |  +- SSH to camera & HAOS         |
+|  YI cloud blocked                   |       +----------------------------------+
++-------------------------------------+
 ```
 
-## Mulai cepat
+The camera is **self-contained**: it keeps recording to SD and serving RTSP/ONVIF even when the laptop is off. Home Assistant and remote access need the laptop/server running.
 
-> Semua contoh memakai alamat netral (`192.168.1.50` = kamera, `192.168.1.10` = server HA). Ganti dengan alamat Anda sendiri.
+## Repository layout
 
-1. **Siapkan kartu SD** — harus **FAT32**, letakkan payload di root kartu sehingga menjadi `/tmp/sd/test/factory_test.sh` dan `/tmp/sd/rtsp/...` menurut mount firmware.
-2. **Lengkapi konfigurasi** dari file `.example` di `payload/rtsp/etc/` (salin menjadi tanpa `.example`): `rtsp.conf`, `mqtt.conf`, `authorized_keys`, `onvif_simple_server.conf`.
-3. **Biner pendukung** tidak disertakan di repo ini (lihat [docs/03-payload-sd.md](docs/03-payload-sd.md) daftar dan asalnya dari dump firmware Anda sendiri / proyek `yi-hack`).
-4. **Pasang dan reboot kamera.** Verifikasi:
+```
++-- docs/
+|   +-- 01-device-and-firmware.md      hardware identity, firmware, background research
+|   +-- 02-sd-autostart-mechanism.md   why a payload on the SD card runs at boot
+|   +-- 03-sd-payload.md               payload contents, services, config, required binaries
+|   +-- 04-home-assistant.md           MQTT, ONVIF, PTZ, dashboard, gallery
+|   +-- 05-remote-access.md            Tailscale, network security
+|   +-- 06-recordings-and-troubleshooting.md   SD recording issues & fixes
+|   +-- 07-security-and-redaction.md   security notes & redacted data list
++-- CREDITS.md                         attribution, file provenance, third-party licenses
++-- payload/
+|   +-- test/factory_test.sh           SD autostart trigger
+|   +-- rtsp/                          start.sh, bin/*.sh, onvif, etc/*.example
+|   +-- firmware-dump/                 (optional) firmware dump via Factory mode
++-- homeassistant/
+|   +-- configuration.example.yaml     PTZ shell_command + config example
+|   +-- scripts.yaml                   HA PTZ scripts
+|   +-- automations.yaml               motion notification
+|   +-- dashboard-camera.yaml          dashboard card + gallery example
+|   +-- sync-recordings.ps1            copy SD recordings to HA media (Windows)
++-- README.md
+```
+
+## Quick start
+
+> All examples use neutral addresses (`192.168.1.50` = camera, `192.168.1.10` = HA server). Replace them with your own.
+
+1. **Prepare the SD card** - it must be **FAT32**; put the payload at the card root so the firmware mounts it as `/tmp/sd/test/factory_test.sh` and `/tmp/sd/rtsp/...`.
+2. **Fill in the configuration** from the `.example` files in `payload/rtsp/etc/` (copy them without the `.example` suffix): `rtsp.conf`, `mqtt.conf`, `authorized_keys`, `onvif_simple_server.conf`.
+3. **Supporting binaries** are not included in this repo (see [docs/03-sd-payload.md](docs/03-sd-payload.md) for the list and where to get them from your own firmware dump / the `yi-hack` project).
+4. **Insert the card and reboot the camera.** Verify:
    - `ffplay -rtsp_transport tcp rtsp://cam:PASSWORD@192.168.1.50:8554/ch0_1.h264`
-   - `http://192.168.1.50:8080/` untuk browser rekaman.
-5. **Home Assistant** — ikuti [docs/04-home-assistant.md](docs/04-home-assistant.md) untuk MQTT, ONVIF, dashboard, dan sinkronisasi rekaman.
-6. **Akses luar rumah** — ikuti [docs/05-akses-jarak-jauh.md](docs/05-akses-jarak-jauh.md) (Tailscale, **tanpa** port-forwarding).
+   - `http://192.168.1.50:8080/` for the recording browser.
+5. **Home Assistant** - follow [docs/04-home-assistant.md](docs/04-home-assistant.md) for MQTT, ONVIF, dashboard, and recording sync.
+6. **Remote access** - follow [docs/05-remote-access.md](docs/05-remote-access.md) (Tailscale, **no** port-forwarding).
 
-## Keamanan & etika
+## Security & ethics
 
-- Proyek ini **hanya untuk kamera milik sendiri**. Tidak ada eksploit remote di sini; payload membutuhkan akses fisik ke kartu SD kamera.
-- Jangan pernah membuka port kamera (RTSP 554/8554, ONVIF 80, web 8080, SSH 2222) ke internet. Gunakan LAN terisolasi atau VPN (Tailscale/WireGuard).
-- ONVIF di kamera ini **tanpa autentikasi**; RTSP dan web memakai Digest/Basic auth. Jaga kredensial tetap rahasia dan unik.
-- Semua IP, password, DID, SSID, kunci SSH, dan nama perangkat pribadi telah dihapus dari repo ini — lihat [docs/07-keamanan-dan-redaksi.md](docs/07-keamanan-dan-redaksi.md).
+- This project is **only for cameras you own**. There is no remote exploit here; the payload needs physical access to the camera's SD card.
+- Never expose camera ports (RTSP 554/8554, ONVIF 80, web 8080, SSH 2222) to the internet. Use an isolated LAN or a VPN (Tailscale/WireGuard).
+- ONVIF on this camera has **no authentication**; RTSP and the recording web use Digest/Basic auth. Keep credentials secret and unique.
+- All real IPs, passwords, DIDs, SSIDs, SSH keys, and personal hostnames were removed from this repo - see [docs/07-security-and-redaction.md](docs/07-security-and-redaction.md).
 
-## Kredit & lisensi
+## Credits & license
 
-- Skrip dan dokumentasi asli di repo ini: lisensi MIT (lihat [LICENSE](LICENSE)).
-- Rincian asal-usul tiap berkas, atribusi, dan lisensi proyek pihak ketiga ada di [CREDITS.md](CREDITS.md).
-- Biner pihak ketiga (aplikasi stok YI/Anyka, `rRTSPServer`, `h264grabber`, `ipc_cmd`, `dropbearmulti`, `busybox_yh`, `onvif_simple_server`, dll.) **tidak** didistribusikan di repo ini dan hak ciptanya milik masing-masing pemilik; tidak ada kode sumber mereka yang disalin/di-fork.
-- Terima kasih kepada komunitas riset kamera Anyka/YI: [roleoroleo/yi-hack-MStar](https://github.com/roleoroleo/yi-hack-MStar) (GPL-3.0), [TheCrypt0/yi-hack-v4](https://github.com/TheCrypt0/yi-hack-v4) (GPL-3.0), [VGerris/Anyka_ak3918_hacking_journey](https://github.com/VGerris/Anyka_ak3918_hacking_journey) (GPL-3.0), [roleoroleo/onvif_simple_server](https://github.com/roleoroleo/onvif_simple_server) (GPL-3.0), dan [TheScubaDiver/camera-gallery-card](https://github.com/TheScubaDiver/camera-gallery-card) (MIT).
+- Original scripts and documentation in this repo: MIT license (see [LICENSE](LICENSE)).
+- Details of each file's provenance, attribution, and third-party licenses are in [CREDITS.md](CREDITS.md).
+- Third-party binaries (stock YI/Anyka apps, `rRTSPServer`, `h264grabber`, `ipc_cmd`, `dropbearmulti`, `busybox_yh`, `onvif_simple_server`, etc.) are **not** distributed in this repo and remain the property of their respective owners; none of their source code was copied or forked.
+- Thanks to the Anyka/YI camera research community: [roleoroleo/yi-hack-MStar](https://github.com/roleoroleo/yi-hack-MStar) (GPL-3.0), [TheCrypt0/yi-hack-v4](https://github.com/TheCrypt0/yi-hack-v4) (GPL-3.0), [VGerris/Anyka_ak3918_hacking_journey](https://github.com/VGerris/Anyka_ak3918_hacking_journey) (GPL-3.0), [roleoroleo/onvif_simple_server](https://github.com/roleoroleo/onvif_simple_server) (GPL-3.0), and [TheScubaDiver/camera-gallery-card](https://github.com/TheScubaDiver/camera-gallery-card) (MIT).
 
-## Lisensi
+## License
 
-[MIT](LICENSE) — bebas dipakai, dimodifikasi, dan dibagikan dengan tetap mencantumkan atribusi.
+[MIT](LICENSE) - free to use, modify, and share with attribution.

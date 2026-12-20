@@ -1,4 +1,4 @@
-# Rahasia / data pribadi — jangan pernah di-commit
+# Secrets / personal data - never commit
 *.key
 *.pem
 id_ed25519*

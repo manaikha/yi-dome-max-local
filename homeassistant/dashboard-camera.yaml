@@ -1,12 +1,12 @@
-# Dashboard Lovelace — contoh (edit YAML mentah / Raw configuration editor)
-# Ganti camera.yi_profile_0 dengan entity kamera ONVIF Anda.
+# Dashboard example (edit via Raw configuration editor).
+# Replace camera.yi_profile_0 with your ONVIF camera entity.
 title: IP CCTV
 views:
-  - title: Kamera YI
-    path: kamera-yi
+  - title: YI Camera
+    path: yi-camera
     icon: mdi:cctv
     cards:
-      # Snapshot; tap untuk membuka detail/live (lebih kompatibel di iPhone daripada kartu camera live)
+      # Snapshot; tap to open details/live (more compatible on iPhone than a live camera card)
       - type: picture-entity
         entity: camera.yi_profile_0
         camera_image: camera.yi_profile_0
@@ -15,29 +15,29 @@ views:
         tap_action:
           action: more-info
 
-      # Tombol PTZ presisi (panggil script -> shell_command.yi_ptz_rel -> ptz-rel.sh di kamera)
+      # Precise PTZ buttons (script -> shell_command.yi_ptz_rel -> ptz-rel.sh on the camera)
       - type: grid
         columns: 5
         square: true
         cards:
           - type: button
-            entity: script.ptz_kiri
+            entity: script.ptz_left
             icon: mdi:arrow-left
             show_name: false
             tap_action:
               action: perform-action
               perform_action: script.turn_on
               target:
-                entity_id: script.ptz_kiri
+                entity_id: script.ptz_left
           - type: button
-            entity: script.ptz_atas
+            entity: script.ptz_up
             icon: mdi:arrow-up
             show_name: false
             tap_action:
               action: perform-action
               perform_action: script.turn_on
               target:
-                entity_id: script.ptz_atas
+                entity_id: script.ptz_up
           - type: button
             entity: script.ptz_stop
             icon: mdi:stop
@@ -48,25 +48,25 @@ views:
               target:
                 entity_id: script.ptz_stop
           - type: button
-            entity: script.ptz_bawah
+            entity: script.ptz_down
             icon: mdi:arrow-down
             show_name: false
             tap_action:
               action: perform-action
               perform_action: script.turn_on
               target:
-                entity_id: script.ptz_bawah
+                entity_id: script.ptz_down
           - type: button
-            entity: script.ptz_kanan
+            entity: script.ptz_right
             icon: mdi:arrow-right
             show_name: false
             tap_action:
               action: perform-action
               perform_action: script.turn_on
               target:
-                entity_id: script.ptz_kanan
+                entity_id: script.ptz_right
 
-      # Status dari MQTT discovery (dibuat otomatis oleh mqtt-motion.sh)
+      # Status from MQTT discovery (created automatically by mqtt-motion.sh)
       - type: entities
         title: Status
         entities:
@@ -74,9 +74,9 @@ views:
           - binary_sensor.yi_dome_max_online
           - sensor.yi_dome_max_last_clip
 
-      # Timeline rekaman (butuh custom card Camera Gallery Card + resource /local/camera-gallery-card.js)
+      # Recording timeline (requires Camera Gallery Card + resource /local/camera-gallery-card.js)
       - type: custom:camera-gallery-card
         source_mode: media
         media_sources:
-          - media-source://media_source/local/yi-rekaman
+          - media-source://media_source/local/yi-recordings
         path_datetime_format: YYYYMMDD/HHmmss

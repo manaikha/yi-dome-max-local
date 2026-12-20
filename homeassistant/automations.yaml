@@ -1,8 +1,8 @@
-# Contoh otomasi notifikasi gerakan.
-# Ganti camera.yi_profile_0 dengan entity kamera Anda.
+# Example motion notification automation.
+# Replace camera.yi_profile_0 with your camera entity.
 - id: yi_camera_motion
-  alias: YI Camera - gerakan terdeteksi
-  description: Notifikasi saat kamera YI mendeteksi gerakan
+  alias: YI Camera - Motion detected
+  description: Notify when the YI camera detects motion
   triggers:
     - trigger: state
       entity_id: binary_sensor.yi_dome_max_motion
@@ -10,13 +10,13 @@
   actions:
     - action: persistent_notification.create
       data:
-        title: Gerakan terdeteksi
-        message: Kamera YI mendeteksi gerakan pukul {{ now().strftime('%H:%M:%S') }}
+        title: Motion detected
+        message: YI camera detected motion at {{ now().strftime('%H:%M:%S') }}
     - action: notify.notify
       continue_on_error: true
       data:
-        title: Gerakan terdeteksi
-        message: Kamera YI mendeteksi gerakan
+        title: Motion detected
+        message: YI camera detected motion
         data:
           image: /api/camera_proxy/camera.yi_profile_0
   mode: single

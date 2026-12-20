@@ -1,9 +1,9 @@
-# Salin ke scripts.yaml (atau tambahkan lewat UI).
-# Entity kamera ONVIF di bawah adalah contoh; sesuaikan dengan entity Anda.
-ptz_kiri:
+# Copy into scripts.yaml (or add the scripts through the UI).
+# The ONVIF camera entity below is an example; adjust it to your entity.
+ptz_left:
   icon: mdi:arrow-left
-  alias: PTZ Kiri
-  description: Geser kamera YI 8 derajat (presisi)
+  alias: PTZ Left
+  description: Move the YI camera 8 degrees (closed-loop)
   sequence:
     - data:
         dx: 8
@@ -11,10 +11,10 @@ ptz_kiri:
       action: shell_command.yi_ptz_rel
   mode: single
 
-ptz_kanan:
+ptz_right:
   icon: mdi:arrow-right
-  alias: PTZ Kanan
-  description: Geser kamera YI 8 derajat (presisi)
+  alias: PTZ Right
+  description: Move the YI camera 8 degrees (closed-loop)
   sequence:
     - data:
         dx: -8
@@ -22,10 +22,10 @@ ptz_kanan:
       action: shell_command.yi_ptz_rel
   mode: single
 
-ptz_atas:
+ptz_up:
   icon: mdi:arrow-up
-  alias: PTZ Atas
-  description: Geser kamera YI 8 derajat (presisi)
+  alias: PTZ Up
+  description: Move the YI camera 8 degrees (closed-loop)
   sequence:
     - data:
         dx: 0
@@ -33,10 +33,10 @@ ptz_atas:
       action: shell_command.yi_ptz_rel
   mode: single
 
-ptz_bawah:
+ptz_down:
   icon: mdi:arrow-down
-  alias: PTZ Bawah
-  description: Geser kamera YI 8 derajat (presisi)
+  alias: PTZ Down
+  description: Move the YI camera 8 degrees (closed-loop)
   sequence:
     - data:
         dx: 0
@@ -47,7 +47,7 @@ ptz_bawah:
 ptz_stop:
   icon: mdi:stop
   alias: PTZ Stop
-  description: Hentikan gerakan kamera
+  description: Stop camera movement
   sequence:
     - data:
         entity_id: camera.yi_profile_0

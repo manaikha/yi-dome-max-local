@@ -29,9 +29,9 @@ gen_index() {
         echo '<style>body{font-family:sans-serif;margin:16px;max-width:720px}'
         echo 'a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#036;text-decoration:none}'
         echo '.d{font-weight:bold;margin-top:18px;color:#555}</style></head><body>'
-        echo '<h3>Rekaman YI Dome Max</h3>'
-        echo "<p>$(date) &middot; klip disimpan 7 hari</p>"
-        echo '<p>Jika video tidak bisa diputar di browser, ketuk tautannya lalu buka dengan VLC / MX Player.</p>'
+        echo '<h3>YI Dome Max recordings</h3>'
+        echo "<p>$(date) &middot; clips are kept for 7 days</p>"
+        echo '<p>If a video does not play in the browser, tap its link and open it with VLC / MX Player.</p>'
         for d in $($BB find $REC -type d | sort -r); do
             [ "$d" = "$REC" ] && continue
             echo "<div class=\"d\">$(basename $d)</div>"

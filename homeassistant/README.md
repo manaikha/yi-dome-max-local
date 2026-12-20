@@ -1,25 +1,25 @@
-# Berkas Home Assistant
+# Home Assistant Files
 
-Panduan lengkap ada di [../docs/04-home-assistant.md](../docs/04-home-assistant.md). Ringkasnya:
+The full guide is in [../docs/04-home-assistant.md](../docs/04-home-assistant.md). Quick summary:
 
-| Berkas | Fungsi |
+| File | Purpose |
 |---|---|
-| `configuration.example.yaml` | Potongan `configuration.yaml`: `shell_command.yi_ptz_rel` untuk PTZ presisi via SSH |
-| `scripts.yaml` | Script tombol PTZ kiri/kanan/atas/bawah (±8°) dan stop |
-| `automations.yaml` | Notifikasi saat gerakan terdeteksi |
-| `dashboard-kamera.yaml` | Contoh dashboard: snapshot kamera, tombol PTZ, status, galeri rekaman |
-| `sync-recordings.ps1` | Salin rekaman SD kamera → media HA (`yi-rekaman`), retensi 7 hari (Windows Task Scheduler) |
+| `configuration.example.yaml` | Snippet for `configuration.yaml`: `shell_command.yi_ptz_rel` for precise PTZ over SSH |
+| `scripts.yaml` | PTZ button scripts: left / right / up / down (+/-8 degrees) and stop |
+| `automations.yaml` | Motion-detected notification |
+| `dashboard-camera.yaml` | Dashboard example: camera snapshot, PTZ buttons, status, recording gallery |
+| `sync-recordings.ps1` | Copy camera SD recordings to HA media (`yi-recordings`), 7-day retention (Windows Task Scheduler) |
 
-## Hal yang perlu disesuaikan
+## What to adjust
 
-- `camera.yi_profile_0` → entity kamera ONVIF Anda.
-- `192.168.1.50` → IP kamera Anda (di `configuration.example.yaml` dan default `sync-recordings.ps1`).
-- Path kunci SSH: `/config/ssh/yi_ha` di HA, dan `%USERPROFILE%\.ssh\...` di sisi Windows.
-- `binary_sensor.yi_dome_max_*` dan `sensor.yi_dome_max_last_clip` dibuat otomatis oleh MQTT discovery dari kamera; jika prefix MQTT Anda ubah, sesuaikan entity-nya.
+- `camera.yi_profile_0` -> your ONVIF camera entity.
+- `192.168.1.50` -> your camera IP (in `configuration.example.yaml` and the default in `sync-recordings.ps1`).
+- SSH key paths: `/config/ssh/yi_ha` on HA, and `%USERPROFILE%\.ssh\...` on Windows.
+- `binary_sensor.yi_dome_max_*` and `sensor.yi_dome_max_last_clip` are created automatically by MQTT discovery from the camera; if you change the MQTT prefix, adjust the entity IDs.
 
-## Ketergantungan
+## Dependencies
 
-- Integrasi **MQTT** + broker (mis. add-on Mosquitto).
-- Integrasi **ONVIF** untuk kamera/PTZ dasar.
-- Kartu pihak ketiga [TheScubaDiver/camera-gallery-card](https://github.com/TheScubaDiver/camera-gallery-card) (MIT) untuk timeline rekaman (resource `/local/camera-gallery-card.js`); berkas JS-nya tidak disertakan di repo ini.
-- Home Assistant Companion di HP keluarga untuk notifikasi.
+- **MQTT** integration + broker (e.g. Mosquitto add-on).
+- **ONVIF** integration for the camera/basic PTZ.
+- Third-party [TheScubaDiver/camera-gallery-card](https://github.com/TheScubaDiver/camera-gallery-card) (MIT) for the recording timeline (resource `/local/camera-gallery-card.js`); its JS file is not included in this repo.
+- Home Assistant Companion app on family phones for notifications.

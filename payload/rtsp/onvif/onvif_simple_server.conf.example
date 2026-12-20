@@ -1,6 +1,6 @@
-﻿# Format konfigurasi mengikuti roleoroleo/onvif_simple_server (GPL-3.0);
-# nilai di bawah ditulis ulang untuk YI Dome Max (h305r).
-# Salin menjadi onvif_simple_server.conf; ganti CAMERA_IP dengan IP kamera Anda.
+﻿# Configuration format follows roleoroleo/onvif_simple_server (GPL-3.0);
+# the values below were rewritten for the YI Dome Max (h305r).
+# Copy to onvif_simple_server.conf; replace CAMERA_IP with your camera's IP address.
 model=Yi Hack
 manufacturer=Yi
 firmware_ver=8.0.00.54B_201904221003

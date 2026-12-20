@@ -26,7 +26,7 @@ cd $BIN
 cp $RTSP/etc/hosts.block /etc/hosts 2>/dev/null
 (
     cd /home/app
-    # 1) tunggu mp4record muncul dan mulai menunggu frame
+    # 1) wait for mp4record to appear and start waiting for frames
     MP=
     i=0
     while [ $i -lt 120 ]; do
@@ -36,12 +36,12 @@ cp $RTSP/etc/hosts.block /etc/hosts 2>/dev/null
         sleep 2
         i=$((i+2))
     done
-    # 2) mulai cloud/p2p SEGAR setelah itu (cloud lama tidak menolong)
+    # 2) start cloud/p2p FRESH after that (an old cloud instance does not help)
     killall cloud p2p_tnp 2>/dev/null
     sleep 1
     ./cloud >/dev/null 2>&1 &
     ./p2p_tnp >/dev/null 2>&1 &
-    # 3) tunggu mp4record selesai init
+    # 3) wait for mp4record to finish init
     i=0
     while [ $i -lt 120 ]; do
         W=$(cat /proc/$MP/wchan 2>/dev/null)

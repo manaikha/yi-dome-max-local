@@ -27,7 +27,7 @@ ntp_once() {
     kill $P 2>/dev/null
 }
 
-# Ganti 192.168.1.1 dengan alamat IP router/gateway LAN Anda.
+# Replace 192.168.1.1 with your LAN router/gateway IP address.
 NTP_ROUTER=192.168.1.1
 try_ntp() {
     ntp_once $NTP_ROUTER 5

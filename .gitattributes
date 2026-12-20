@@ -1,4 +1,4 @@
-# Normalisasi line ending agar skrip kamera tetap LF setelah clone di Windows.
+# Normalize line endings so camera scripts stay LF after cloning on Windows.
 * text=auto eol=lf
 *.sh text eol=lf
 *.example text eol=lf
