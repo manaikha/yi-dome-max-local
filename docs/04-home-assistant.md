@@ -111,6 +111,8 @@ Script `homeassistant/sync-recordings.ps1` (Windows, Task Scheduler every 10 min
 - Converts camera paths into chronological names:
   `2026Y12M18D00H/46M50S10.mp4` -> `20261218/004650.mp4`.
 - Copies new files to HAOS through a pipe `ssh camera "cat ..." | ssh HAOS "cat > ..."` (byte-safe, no scp).
+- Copies at most 10 files per run (newest first, override with `YI_SYNC_MAX_FILES`) so the load on a small laptop/VM stays low.
+- Every SSH call has a timeout and automatic retry (`Invoke-SshCapture` / `Invoke-CopyPipe`), so one wedged connection cannot hang the task until its time limit.
 - Media location in HA: `/mnt/data/supervisor/media/yi-recordings` (in the HA UI: **Media -> My media -> yi-recordings**). The folder name and location are configurable in the script.
 - Removes daily folders older than 7 days from HA media (on the camera SD they stay until `KEEP_DAYS`).
 
@@ -124,7 +126,7 @@ $action  = New-ScheduledTaskAction -Execute "powershell.exe" `
 $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(1) `
   -RepetitionInterval (New-TimeSpan -Minutes 10)
 $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries `
-  -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+  -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 20)
 Register-ScheduledTask -TaskName "YI-Sync-Recordings" -Action $action -Trigger $trigger -Settings $set
 ```
 

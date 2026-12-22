@@ -53,10 +53,10 @@ Because `start.sh` is launched from the SD card on every boot, the fix is perman
 | Symptom | Cause | Fix |
 |---|---|---|
 | Payload does not run after inserting the card | Card is exFAT/NTFS, files have CRLF, or wrong folder | Format as FAT32, ensure LF line endings, put `test/factory_test.sh` and `rtsp/` at the card root |
-| HA gallery shows old dates / "No media found" although files exist | Media/app cache | Reload the dashboard, tap **Today**; if it persists: Companion App -> Troubleshooting -> **Reset frontend cache** |
+| HA gallery shows old dates / "No media found" although files exist | Media/app cache | Reload the dashboard, tap **Today**; if it persists: Companion App -> Troubleshooting -> **Reset frontend cache**. The card caches its day list in `localStorage` (`cgc_mscal1_*`, `cgc_msday1_*`) and the card JS is served with a 31-day `Cache-Control`, so bump the resource URL (`/local/camera-gallery-card.js?v=2`) to force the app to fetch fresh JS |
 | Empty thumbnail boxes | H.265/HEVC clips cannot be decoded by the browser for previews | The files are valid; play them in Safari/iPhone or VLC/MX Player (check in Media Browser) |
 | Sync task fails with `2147946720` (`0x800710E0`) | Task blocked by battery settings | Set `DisallowStartIfOnBatteries=false`, `StopIfGoingOnBatteries=false`, `StartWhenAvailable=true` |
-| Sync task stuck at "Running" | SSH connection hangs (camera host key changes each boot) | Add `BatchMode=yes ConnectTimeout=8 ConnectionAttempts=1 ServerAliveInterval=10 ServerAliveCountMax=2 StrictHostKeyChecking=no UserKnownHostsFile=NUL`; set `ExecutionTimeLimit=PT10M` |
+| Sync task stuck at "Running" | SSH connection hangs (camera host key changes each boot; HAOS busy) | Use `BatchMode=yes ConnectTimeout=8 ConnectionAttempts=1 ServerAliveInterval=10 ServerAliveCountMax=2 StrictHostKeyChecking=no UserKnownHostsFile=NUL` plus the per-SSH timeout/retry helper in `sync-recordings.ps1`; set `ExecutionTimeLimit=PT20M` |
 | Clips copied to media but not in the gallery | Sync has not run yet (every 10 min) | Run `Start-ScheduledTask -TaskName "YI-Sync-Recordings"` or wait; check `sync-recordings.log` |
 | Camera clock wrong after reboot | No RTC battery | Let `time-sync.sh` sync via NTP; make sure `NTP_ROUTER` is your router IP |
 | Camera unreachable from a phone outside the house, while SD recording continues | Laptop asleep/offline, HA VM not started, or phone Tailscale not Connected | Plug in / wake the laptop, wait for the HA VM, open Tailscale on the phone; see `docs/05` |
